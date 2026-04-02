@@ -6,10 +6,11 @@ export default function CongestionMap() {
   const [zones, setZones] = useState([
     { name: "Check-In", level: "Medium" },
     { name: "Security", level: "High" },
-    { name: "Terminal A", level: "Low" },
-    { name: "Terminal B", level: "Medium" },
-    { name: "Food Court", level: "High" },
-    { name: "Gate Area C", level: "Low" },
+    { name: "Terminal A - Gates", level: "Low" },
+    { name: "Terminal B - Gates", level: "Medium" },
+    { name: "Terminal C - Gates", level: "High" },
+    { name: "Food Court", level: "Medium" },
+    { name: "Baggage Claim", level: "Low" },
   ]);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function CongestionMap() {
     return () => clearInterval(interval);
   }, []);
 
-  const getZoneColor = (level) => {
+  const getColor = (level) => {
     if (level === "Low") return "bg-green-500";
     if (level === "Medium") return "bg-yellow-400";
     return "bg-red-500";
@@ -60,16 +61,43 @@ export default function CongestionMap() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {zones.map((zone, index) => (
-          <div
-            key={index}
-            className={`${getZoneColor(zone.level)} text-white rounded-xl p-6 text-center font-semibold shadow`}
-          >
-            <p>{zone.name}</p>
-            <p>{zone.level}</p>
-          </div>
-        ))}
+      <div className="max-w-5xl mx-auto grid grid-cols-3 gap-3 text-white font-semibold text-center">
+        <div className={`${getColor(zones[0].level)} p-4 rounded-xl`}>
+          <p>{zones[0].name}</p>
+          <p>{zones[0].level}</p>
+        </div>
+
+        <div className={`${getColor(zones[1].level)} p-4 rounded-xl`}>
+          <p>{zones[1].name}</p>
+          <p>{zones[1].level}</p>
+        </div>
+
+        <div className={`${getColor(zones[5].level)} p-4 rounded-xl`}>
+          <p>{zones[5].name}</p>
+          <p>{zones[5].level}</p>
+        </div>
+
+        <div className={`${getColor(zones[2].level)} p-6 rounded-xl`}>
+          <p>{zones[2].name}</p>
+          <p>{zones[2].level}</p>
+        </div>
+
+        <div className={`${getColor(zones[3].level)} p-6 rounded-xl`}>
+          <p>{zones[3].name}</p>
+          <p>{zones[3].level}</p>
+        </div>
+
+        <div className={`${getColor(zones[4].level)} p-6 rounded-xl`}>
+          <p>{zones[4].name}</p>
+          <p>{zones[4].level}</p>
+        </div>
+
+        <div
+          className={`${getColor(zones[6].level)} p-6 rounded-xl col-span-3`}
+        >
+          <p>{zones[6].name}</p>
+          <p>{zones[6].level}</p>
+        </div>
       </div>
     </div>
   );

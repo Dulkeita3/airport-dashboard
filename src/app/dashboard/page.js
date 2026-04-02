@@ -43,6 +43,15 @@ export default function Dashboard() {
             Congestion Mapping
           </h2>
         </Link>
+
+        <Link
+          href="/rebooking"
+          className="bg-white p-6 rounded-2xl shadow-md border border-slate-200 hover:shadow-lg transition"
+        >
+          <h2 className="text-xl font-semibold text-slate-900 text-center">
+            Flight Rebooking
+          </h2>
+        </Link>
       </div>
     </main>
   );

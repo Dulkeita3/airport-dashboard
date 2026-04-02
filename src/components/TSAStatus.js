@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 
 export default function TSAStatus() {
   const [tsaData, setTsaData] = useState({
-    terminalA: { wait: 14, level: "Medium" },
-    terminalB: { wait: 7, level: "Low" },
-    terminalC: { wait: 18, level: "Medium" },
-    terminalD: { wait: 9, level: "Low" },
-    terminalE: { wait: 22, level: "High" },
-    terminalF: { wait: 11, level: "Medium" },
-    terminalG: { wait: 6, level: "Low" },
-    terminalH: { wait: 27, level: "High" },
+    checkpointA: { wait: 14, level: "Medium" },
+    checkpointB: { wait: 7, level: "Low" },
+    checkpointC: { wait: 18, level: "Medium" },
+    checkpointD: { wait: 9, level: "Low" },
+    checkpointE: { wait: 22, level: "High" },
+    checkpointF: { wait: 11, level: "Medium" },
+    checkpointG: { wait: 6, level: "Low" },
+    checkpointH: { wait: 27, level: "High" },
   });
 
   useEffect(() => {
@@ -37,14 +37,14 @@ export default function TSAStatus() {
         };
 
         return {
-          terminalA: updateWait(prev.terminalA.wait),
-          terminalB: updateWait(prev.terminalB.wait),
-          terminalC: updateWait(prev.terminalC.wait),
-          terminalD: updateWait(prev.terminalD.wait),
-          terminalE: updateWait(prev.terminalE.wait),
-          terminalF: updateWait(prev.terminalF.wait),
-          terminalG: updateWait(prev.terminalG.wait),
-          terminalH: updateWait(prev.terminalH.wait),
+          checkpointA: updateWait(prev.checkpointA.wait),
+          checkpointB: updateWait(prev.checkpointB.wait),
+          checkpointC: updateWait(prev.checkpointC.wait),
+          checkpointD: updateWait(prev.checkpointD.wait),
+          checkpointE: updateWait(prev.checkpointE.wait),
+          checkpointF: updateWait(prev.checkpointF.wait),
+          checkpointG: updateWait(prev.checkpointG.wait),
+          checkpointH: updateWait(prev.checkpointH.wait),
         };
       });
     }, 15000);
@@ -63,12 +63,15 @@ export default function TSAStatus() {
       <h2 className="text-xl font-semibold mb-6 text-center">TSA Wait Times</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
-        {Object.entries(tsaData).map(([terminal, data]) => (
-          <div key={terminal} className="p-4 border border-gray-200 rounded-xl">
+        {Object.entries(tsaData).map(([checkpoint, data]) => (
+          <div
+            key={checkpoint}
+            className="p-4 border border-gray-200 rounded-xl"
+          >
             <h3
               className={`text-lg font-semibold ${getColorClass(data.level)}`}
             >
-              {terminal.replace("terminal", "Terminal ")}
+              {checkpoint.replace("checkpoint", "Checkpoint ")}
             </h3>
             <p className={getColorClass(data.level)}>
               {data.wait} mins ({data.level})
