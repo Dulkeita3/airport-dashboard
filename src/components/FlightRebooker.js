@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 export default function FlightRebooker() {
   const [flights, setFlights] = useState([
@@ -10,29 +11,59 @@ export default function FlightRebooker() {
       departureTime: "2:15 PM",
       delayMinutes: 0,
       status: "On Time",
+      trend: "stable",
     },
     {
       flightNumber: "AA 482",
       destination: "Chicago",
       departureTime: "3:05 PM",
-      delayMinutes: 18,
+      delayMinutes: 12,
       status: "Delayed",
+      trend: "fluctuating",
     },
     {
       flightNumber: "UA 907",
       destination: "Denver",
       departureTime: "4:20 PM",
-      delayMinutes: 42,
+      delayMinutes: 36,
       status: "Monitor Flight",
+      trend: "worsening",
     },
     {
       flightNumber: "SW 118",
       destination: "Orlando",
       departureTime: "5:10 PM",
       delayMinutes: 0,
+      status: "On Time",
+      trend: "stable",
+    },
+    {
+      flightNumber: "JB 331",
+      destination: "Boston",
+      departureTime: "6:00 PM",
+      delayMinutes: 8,
+      status: "Delayed",
+      trend: "improving",
+    },
+    {
+      flightNumber: "AA 700",
+      destination: "Phoenix (Tester)",
+      departureTime: "7:25 PM",
+      delayMinutes: 0,
       status: "Cancelled",
+      trend: "stable",
     },
   ]);
+
+  const [rebooked, setRebooked] = useState(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("rebookedFlight");
+    if (saved) {
+      setRebooked(JSON.parse(saved));
+      localStorage.removeItem("rebookedFlight");
+    }
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -42,19 +73,34 @@ export default function FlightRebooker() {
             return flight;
           }
 
-          const cancelChance = Math.random();
-          let newDelay = flight.delayMinutes;
+          const cancelChance =
+            flight.delayMinutes > 45 && flight.trend === "worsening"
+              ? 0.08
+              : 0.02;
 
-          if (cancelChance < 0.08) {
+          if (Math.random() < cancelChance) {
             return {
               ...flight,
-              delayMinutes: flight.delayMinutes,
               status: "Cancelled",
             };
           }
 
-          const change = Math.floor(Math.random() * 16) - 4;
-          newDelay = Math.max(0, Math.min(180, flight.delayMinutes + change));
+          let change = 0;
+
+          if (flight.trend === "stable") {
+            change = Math.floor(Math.random() * 5) - 2;
+          } else if (flight.trend === "fluctuating") {
+            change = Math.floor(Math.random() * 9) - 4;
+          } else if (flight.trend === "worsening") {
+            change = Math.floor(Math.random() * 7) - 1;
+          } else if (flight.trend === "improving") {
+            change = Math.floor(Math.random() * 7) - 5;
+          }
+
+          const newDelay = Math.max(
+            0,
+            Math.min(90, flight.delayMinutes + change),
+          );
 
           let status = "On Time";
           if (newDelay > 30) status = "Monitor Flight";
@@ -90,7 +136,7 @@ export default function FlightRebooker() {
     if (status === "On Time") return "No Action Needed";
     if (status === "Delayed") return "Monitor Flight";
     if (status === "Monitor Flight") return "Monitor Flight";
-    return "View Rebooking Options";
+    return "Flight Cancelled - View Rebooking";
   };
 
   return (
@@ -98,6 +144,24 @@ export default function FlightRebooker() {
       <h2 className="text-xl font-semibold mb-4 text-center">
         Flight Status & Rebooking
       </h2>
+
+      {rebooked && (
+        <div className="mb-6 p-4 border border-green-300 bg-green-50 rounded-xl text-center">
+          <h3 className="text-lg font-semibold text-green-700 mb-2">
+            ✅ Rebooked Flight Confirmed
+          </h3>
+
+          <p className="text-black">
+            {rebooked.newFlight.flightNumber} → {rebooked.newFlight.destination}
+          </p>
+
+          <p className="text-black">
+            Departure: {rebooked.newFlight.departureTime}
+          </p>
+
+          <p className="text-green-700 font-medium">Seats confirmed</p>
+        </div>
+      )}
 
       <div className="flex justify-center gap-4 mb-6 text-sm font-medium flex-wrap">
         <div className="flex items-center gap-2">
@@ -129,20 +193,32 @@ export default function FlightRebooker() {
             </h3>
 
             <p className="mb-1">Departure: {flight.departureTime}</p>
-
             <p className="mb-1">Delay: {flight.delayMinutes} mins</p>
 
             <p className={`font-medium mb-4 ${getStatusColor(flight.status)}`}>
               {flight.status}
             </p>
 
-            <button
-              className={`text-white px-4 py-2 rounded-lg ${getButtonStyle(
-                flight.status,
-              )}`}
-            >
-              {getActionText(flight.status)}
-            </button>
+            {flight.status === "Cancelled" ? (
+              <Link
+                href={`/rebooking-options?flight=${encodeURIComponent(
+                  flight.flightNumber,
+                )}&destination=${encodeURIComponent(flight.destination)}`}
+                className={`inline-block text-white px-4 py-2 rounded-lg ${getButtonStyle(
+                  flight.status,
+                )}`}
+              >
+                {getActionText(flight.status)}
+              </Link>
+            ) : (
+              <button
+                className={`text-white px-4 py-2 rounded-lg ${getButtonStyle(
+                  flight.status,
+                )}`}
+              >
+                {getActionText(flight.status)}
+              </button>
+            )}
           </div>
         ))}
       </div>
